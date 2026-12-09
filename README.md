@@ -87,7 +87,7 @@ Gameland/
 ├── CHANGELOG.md            # Release history
 ├── pyproject.toml          # Project metadata & pytest config
 ├── AGENTS.md               # Project rules for AI coding agents
-├── .agents/                # Workspace rules & reusable skills (add-game, verify-tui-layout)
+├── .agents/                # Workspace rules & skills (add-game, verify-tui-layout, git-workflow, release-version)
 ├── gameland/
 │   ├── app.py              # Lobby, Stats & Bankroll loop
 │   ├── bank.py             # Bank & Loans TUI screen

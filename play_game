@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Entrypoint launcher for Gameland."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+
+def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    from gameland import APP_NAME, __version__
+
+    parser = argparse.ArgumentParser(
+        prog="play_game",
+        description=f"{APP_NAME} — Terminal casino & card game suite.",
+    )
+    parser.add_argument(
+        "-V",
+        "--version",
+        action="version",
+        version=f"{APP_NAME} {__version__}",
+    )
+    return parser.parse_args(argv)
+
+
+def _bootstrap(argv: list[str] | None = None) -> int:
+    _parse_args(argv)
+
+    try:
+        import rich  # noqa: F401
+    except ImportError:
+        sys.stderr.write(
+            "Error: The 'rich' package is required to run Gameland.\n"
+            "Install it with: pip install rich\n"
+        )
+        return 1
+
+    from gameland.app import main
+
+    try:
+        return main()
+    except (KeyboardInterrupt, EOFError):
+        print("\nThanks for playing Gameland!")
+        return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_bootstrap())

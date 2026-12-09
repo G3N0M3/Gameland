@@ -1,0 +1,13 @@
+[project]
+name = "gameland"
+version = "0.2.0"
+description = "Gameland: A modular terminal casino & card game suite"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "rich>=13.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

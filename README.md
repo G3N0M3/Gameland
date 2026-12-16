@@ -4,18 +4,39 @@
 
 ---
 
-## Requirements & Quick Start
+## Requirements & Installation
 
 - **Python**: `3.10+` (tested on `3.12`)
 - **Dependencies**: `rich >= 13.0` (and `pytest` for running tests)
 
-Clone and launch **Gameland** from any working directory:
+1. **Clone the repository**:
 
-```bash
-git clone https://github.com/G3N0M3/Gameland.git
-cd Gameland
-./play_game
-```
+   ```bash
+   git clone https://github.com/G3N0M3/Gameland.git
+   cd Gameland
+   ```
+
+2. **Install dependencies**:
+
+   ```bash
+   pip install rich
+   ```
+
+   If your system blocks global `pip install` (e.g., Debian/Ubuntu PEP 668), use a virtual environment inside the project directory:
+
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install rich
+   ```
+
+3. **Launch Gameland**:
+
+   ```bash
+   ./play_game
+   ```
+
+   *(If `./play_game` is not executable for any reason, run `chmod +x play_game` first or `python3 play_game`. Your save file is automatically created at `data/profile.json` on first run.)*
 
 Check the installed game version:
 

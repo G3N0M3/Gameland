@@ -123,15 +123,19 @@ def prompt_choice(
     prompt: str,
     valid_choices: Iterable[str],
     default: str | None = None,
+    hidden_choices: Iterable[str] = (),
 ) -> str:
-    """Prompt until the user enters one of valid_choices (case-insensitive)."""
+    """Prompt until the user enters one of valid_choices or hidden_choices (case-insensitive)."""
     normalized = {c.lower(): c.lower() for c in valid_choices}
+    hidden = {c.lower(): c.lower() for c in hidden_choices}
     while True:
         raw = console.input(f"[bold cyan]{prompt}[/bold cyan] ").strip().lower()
         if not raw and default is not None:
             return default.lower()
         if raw in normalized:
             return normalized[raw]
+        if raw in hidden:
+            return hidden[raw]
         opts = "/".join(sorted(normalized.keys()))
         console.print(f"[red]Invalid choice. Enter one of: {opts}[/red]")
 

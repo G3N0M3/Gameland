@@ -1,12 +1,17 @@
-"""Tests for the Slot Machines engine."""
+"""Tests for the Slot Machines engine, cheat code spin, and game loop."""
 
 from __future__ import annotations
 
+import io
 import random
 
 import pytest
+from rich.console import Console
 
+from gameland.core.bankroll import BankrollManager
+from gameland.core.ui import prompt_choice
 from gameland.games.slots.engine import SYMBOL_BY_CODE, SlotMachine
+from gameland.games.slots.game import SlotsGame
 
 
 def test_slot_paytable_outcomes():
@@ -50,3 +55,34 @@ def test_seeded_spins_deterministic_and_invalid_bet():
         m1.spin(0)
     with pytest.raises(ValueError):
         m1.spin(-5)
+
+
+def test_jackpot_spin_and_cheat_code(tmp_path):
+    machine = SlotMachine(rng=random.Random(1))
+    res = machine.jackpot_spin(25)
+    assert res.is_jackpot is True
+    assert res.multiplier == 100
+    assert res.payout == 2500
+    assert all(sym.code == "777" for sym in res.reels)
+
+    with pytest.raises(ValueError):
+        machine.jackpot_spin(0)
+
+    # Hidden cheat code does not leak in prompt_choice invalid option output
+    out = io.StringIO()
+    con = Console(file=out, width=75, height=35, soft_wrap=False)
+    inputs = iter(["bad", "777"])
+    con.input = lambda prompt="": next(inputs)  # type: ignore[method-assign]
+    chosen = prompt_choice(con, "Action>", ["", "b", "q"], default="", hidden_choices=("777", "jackpot"))
+    assert chosen == "777"
+    assert "777" not in out.getvalue()
+
+    # Full SlotsGame flow using cheat code '777' (default bet $10 -> +$1,000 payout, net +$990)
+    bm = BankrollManager(tmp_path / "profile.json")
+    game_out = io.StringIO()
+    game_con = Console(file=game_out, width=75, height=35, soft_wrap=False)
+    game_inputs = iter(["777", "q"])
+    game_con.input = lambda prompt="": next(game_inputs)  # type: ignore[method-assign]
+    SlotsGame().play(game_con, bm)
+    assert bm.balance == 1990
+    assert "JACKPOT! Triple Lucky 7s (100x)! Won $1,000!" in game_out.getvalue()

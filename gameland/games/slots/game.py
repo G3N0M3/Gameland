@@ -26,6 +26,7 @@ from gameland.core.ui import (
 from gameland.games.slots.engine import SYMBOLS, SlotMachine, SpinResult, Symbol
 
 BET_TIERS = (5, 10, 25, 50, 100)
+JACKPOT_CHEAT_CODES = ("777", "jackpot")
 
 
 def _render_cabinet(reels: Sequence[Symbol], bet: int, status_style: str = "yellow") -> Panel:
@@ -155,7 +156,13 @@ class SlotsGame(BaseGame):
             valid = ["", "b", "p", "q"]
             if bankroll.can_refill:
                 valid.append("r")
-            choice = prompt_choice(console, "Action>", valid, default="")
+            choice = prompt_choice(
+                console,
+                "Action>",
+                valid,
+                default="",
+                hidden_choices=JACKPOT_CHEAT_CODES,
+            )
 
             if choice == "q":
                 return
@@ -207,8 +214,15 @@ class SlotsGame(BaseGame):
             if bet > max_bet:
                 bet = max_bet
 
+            force_jackpot = choice in JACKPOT_CHEAT_CODES
             bankroll.debit(bet)
-            result = self._animate_and_spin(console, machine, bet, bankroll.balance)
+            result = self._animate_and_spin(
+                console,
+                machine,
+                bet,
+                bankroll.balance,
+                force_jackpot=force_jackpot,
+            )
             if result.payout > 0:
                 bankroll.credit(result.payout)
             bankroll.record_round(self.metadata.id, wagered=bet, returned=result.payout)
@@ -234,9 +248,10 @@ class SlotsGame(BaseGame):
         machine: SlotMachine,
         bet: int,
         balance_after_bet: int,
+        force_jackpot: bool = False,
     ) -> SpinResult:
         """Spin reels with sequential left-to-right Live lock animation on TTY."""
-        result = machine.spin(bet)
+        result = machine.jackpot_spin(bet) if force_jackpot else machine.spin(bet)
         if not console.is_terminal:
             return result
 

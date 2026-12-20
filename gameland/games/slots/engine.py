@@ -116,6 +116,13 @@ class SlotMachine:
         reels = (self.random_symbol(), self.random_symbol(), self.random_symbol())
         return self.evaluate_reels(reels, bet)
 
+    def jackpot_spin(self, bet: int) -> SpinResult:
+        """Force the best possible roll (Triple Lucky 7s, 100x jackpot)."""
+        if bet <= 0:
+            raise ValueError("Bet must be positive.")
+        seven = SYMBOL_BY_CODE["777"]
+        return self.evaluate_reels((seven, seven, seven), bet)
+
     @staticmethod
     def paytable_rows() -> list[tuple[str, str]]:
         """Return formatted paytable rows for display."""

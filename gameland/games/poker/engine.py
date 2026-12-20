@@ -123,6 +123,7 @@ class PokerTable:
         small_blind: int = 5,
         big_blind: int = 10,
         default_rebuy: int = 500,
+        auto_rebuy_bots: bool = False,
         rng: random.Random | None = None,
     ) -> None:
         if not (2 <= len(players) <= 6):
@@ -133,6 +134,7 @@ class PokerTable:
         self.small_blind = small_blind
         self.big_blind = big_blind
         self.default_rebuy = default_rebuy
+        self.auto_rebuy_bots = auto_rebuy_bots
         self.rng = rng or random.Random()
         self.deck = Deck(rng=self.rng)
 
@@ -213,6 +215,13 @@ class PokerTable:
     def _active_seat_indices(self) -> list[int]:
         return [i for i, p in enumerate(self.players) if p.stack > 0]
 
+    @property
+    def can_start_hand(self) -> bool:
+        """Return True if at least 2 funded players remain to play a hand."""
+        if self.auto_rebuy_bots:
+            return len(self.players) >= 2
+        return len(self._active_seat_indices()) >= 2
+
     def _next_seat_matching(self, start_idx: int, predicate) -> int | None:
         n = len(self.players)
         for offset in range(1, n + 1):
@@ -223,7 +232,8 @@ class PokerTable:
 
     def start_hand(self) -> None:
         """Start a new Texas Hold'em hand."""
-        self.rebuy_busted_bots()
+        if self.auto_rebuy_bots:
+            self.rebuy_busted_bots()
         funded = self._active_seat_indices()
         if len(funded) < 2:
             raise RuntimeError("Need at least 2 players with chips to start a hand.")

@@ -45,6 +45,8 @@ def _seat_role_badge(table: PokerTable, idx: int) -> str:
 
 def _seat_status(table: PokerTable, idx: int) -> str:
     p = table.players[idx]
+    if p.stack <= 0 and not p.all_in and p.total_committed == 0:
+        return "OUT"
     if p.folded:
         return "FOLD"
     if p.all_in:
@@ -327,6 +329,21 @@ class PokerGame(BaseGame):
                 press_enter(console)
                 return
 
+            if not table.can_start_hand:
+                render_screen(
+                    console,
+                    build_table_view(
+                        table,
+                        bankroll.balance,
+                        "All bots are busted! You cleared the table!",
+                        "bold bright_green",
+                        "[Enter] Cash Out & Return to Lobby",
+                    ),
+                    reserve_prompt_lines=2,
+                )
+                press_enter(console)
+                return
+
             table.start_hand()
 
             while not table.is_hand_over:
@@ -391,6 +408,21 @@ class PokerGame(BaseGame):
             winner_parts = [f"{', '.join(names)} won ${amt:,} ({reason})" for amt, names, reason in summary.winners_by_pot]
             headline = " | ".join(winner_parts)
             style = "bold bright_green" if net_hand > 0 else ("cyan" if net_hand == 0 else "red")
+
+            if not table.can_start_hand and human.stack > 0:
+                render_screen(
+                    console,
+                    build_table_view(
+                        table,
+                        bankroll.balance,
+                        f"{headline} | All bots busted — table cleared!",
+                        "bold bright_green",
+                        "[Enter] Cash Out & Leave",
+                    ),
+                    reserve_prompt_lines=2,
+                )
+                press_enter(console)
+                return
 
             render_screen(
                 console,

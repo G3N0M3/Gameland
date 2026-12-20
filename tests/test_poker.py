@@ -150,7 +150,14 @@ def test_ai_bots_always_legal_across_50_hands():
         PokerPlayer(seat=i, name=pers.name, stack=500, is_human=False, personality=pers)
         for i, pers in enumerate(BOT_PERSONALITIES)
     ]
-    table = PokerTable(players, small_blind=5, big_blind=10, default_rebuy=500, rng=rng)
+    table = PokerTable(
+        players,
+        small_blind=5,
+        big_blind=10,
+        default_rebuy=500,
+        auto_rebuy_bots=True,
+        rng=rng,
+    )
 
     for _ in range(50):
         table.start_hand()
@@ -179,3 +186,38 @@ def test_human_win_log_grammar():
     table2._resolve_fold_win(table2.players[0])
     assert any("You win $" in line for line in table2.action_log)
     assert not any("You wins $" in line for line in table2.action_log)
+
+
+def test_busted_bot_stays_eliminated_until_new_game():
+    from gameland.games.poker.game import _seat_status
+
+    table = PokerTable.create_vs_bots(
+        human_stack=500,
+        num_bots=3,
+        small_blind=5,
+        big_blind=10,
+        bot_stack=100,
+        rng=random.Random(123),
+    )
+    table.start_hand()
+
+    # Simulate bot 1 losing all chips on hand 1
+    busted_bot = table.players[1]
+    busted_bot.stack = 0
+    busted_bot.folded = True
+    table._resolve_fold_win(table.players[0])
+
+    # Starting hand 2 must NOT rebuy busted_bot; only 2 bots + human play
+    assert table.can_start_hand is True
+    table.start_hand()
+    assert busted_bot.stack == 0
+    assert busted_bot.folded is True
+    assert busted_bot.hole_cards == []
+    assert _seat_status(table, 1) == "OUT"
+    assert len(table.players[2].hole_cards) == 2
+    assert len(table.players[3].hole_cards) == 2
+
+    # If the remaining 2 bots also bust, no new hand can start
+    table.players[2].stack = 0
+    table.players[3].stack = 0
+    assert table.can_start_hand is False

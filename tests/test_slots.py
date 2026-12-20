@@ -68,13 +68,15 @@ def test_jackpot_spin_and_cheat_code(tmp_path):
     with pytest.raises(ValueError):
         machine.jackpot_spin(0)
 
-    # Hidden cheat code does not leak in prompt_choice invalid option output
+    # Hidden cheat code '777' works without leaking in prompt_choice error output;
+    # other words like 'jackpot' are not accepted.
     out = io.StringIO()
     con = Console(file=out, width=75, height=35, soft_wrap=False)
-    inputs = iter(["bad", "777"])
+    inputs = iter(["jackpot", "777"])
     con.input = lambda prompt="": next(inputs)  # type: ignore[method-assign]
-    chosen = prompt_choice(con, "Action>", ["", "b", "q"], default="", hidden_choices=("777", "jackpot"))
+    chosen = prompt_choice(con, "Action>", ["", "b", "q"], default="", hidden_choices=("777",))
     assert chosen == "777"
+    assert "Invalid choice" in out.getvalue()
     assert "777" not in out.getvalue()
 
     # Full SlotsGame flow using cheat code '777' (default bet $10 -> +$1,000 payout, net +$990)

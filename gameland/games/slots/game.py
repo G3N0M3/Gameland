@@ -26,7 +26,7 @@ from gameland.core.ui import (
 from gameland.games.slots.engine import SYMBOLS, SlotMachine, SpinResult, Symbol
 
 BET_TIERS = (5, 10, 25, 50, 100)
-JACKPOT_CHEAT_CODES = ("777", "jackpot")
+JACKPOT_CHEAT_CODES = ("777",)
 
 
 def _render_cabinet(reels: Sequence[Symbol], bet: int, status_style: str = "yellow") -> Panel:

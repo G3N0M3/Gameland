@@ -135,7 +135,9 @@ def test_poker_6max_showdown_viewport():
     _, _, rendered_lines = measure_renderables(multi_view, width=VIEWPORT_WIDTH)
     rendered_text = " ".join(line.strip() for line in rendered_lines)
     assert "Eights & Twos)" in rendered_text
-    assert "Maverick (LAG)" in rendered_text
+    assert "Maverick" in rendered_text
+    assert "(LAG)" not in rendered_text
+    assert "(TAG)" not in rendered_text
 
 
 def test_lobby_no_truncated_descriptions_or_notices(tmp_path):

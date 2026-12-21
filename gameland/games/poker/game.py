@@ -91,7 +91,7 @@ def build_table_view(
     for idx, p in enumerate(table.players):
         role = _seat_role_badge(table, idx)
         status = _seat_status(table, idx)
-        label = p.name if p.is_human else f"{p.name} ({p.personality.style if p.personality else 'AI'})"
+        label = p.name
         if table.actor_idx == idx:
             label = f"> {label}"
         row_style = (
